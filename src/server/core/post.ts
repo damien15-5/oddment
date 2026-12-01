@@ -1,7 +1,2 @@
 import { reddit } from '@devvit/web/server';
-
-export const createPost = async () => {
-  return await reddit.submitCustomPost({
-    title: '<% name %>',
-  });
-};
+export const createPost = async () => reddit.submitCustomPost({ title: 'Oddment • The daily museum drawer' });

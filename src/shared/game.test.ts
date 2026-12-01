@@ -1,0 +1,9 @@
+import { describe, it, expect } from 'vitest';
+import { drawerForDay, drawers, previousDay } from './catalog';
+import { lock, state, type Store } from './game';
+function mock():Store {const m=new Map<string,string>();return {async get(k){return m.get(k)},async set(k,v){m.set(k,v)},async incrBy(k,v){const n=Number(m.get(k)||0)+v;m.set(k,String(n));return n}}}
+describe('daily drawers',()=>{
+ it('rotates deterministically in UTC through 60 distinct drawers',()=>{expect(drawers).toHaveLength(60);expect(drawerForDay('2026-12-01')).toEqual(drawerForDay('2026-12-01'));expect(new Set(Array.from({length:60},(_,i)=>drawerForDay(new Date(Date.UTC(2026,11,1+i)).toISOString().slice(0,10)).id)).size).toBe(60)});
+ it('accepts only the first valid guess and counts it once',async()=>{const s=mock(),d='2026-12-01',p=drawerForDay(d);const [a,b]=await Promise.all([lock(s,d,'ada',p.oddmentId,''),lock(s,d,'ada',p.objects.find(o=>o.id!==p.oddmentId)!.id,'')]);expect([a.accepted,b.accepted].filter(Boolean)).toHaveLength(1);const final=await state(s,d,'ada');expect(final.guess?.objectId).toBe(p.oddmentId);expect(final.guess?.correct).toBe(true);expect(final.tally.reduce((x,y)=>x+y,0)).toBe(1);await expect(lock(s,d,'other','bogus','')).rejects.toThrow('Invalid object')});
+ it('increments for consecutive correct days and resets on a miss or gap',async()=>{const s=mock(),d='2026-12-01',tomorrow='2026-12-02',later='2026-12-04';await lock(s,d,'ada',drawerForDay(d).oddmentId,'');expect((await state(s,tomorrow,'ada')).streak).toBe(1);await lock(s,tomorrow,'ada',drawerForDay(tomorrow).oddmentId,'');expect((await state(s,tomorrow,'ada')).streak).toBe(2);expect((await state(s,later,'ada')).streak).toBe(0);const wrong=drawerForDay('2026-12-03').objects.find(o=>o.id!=='odd')!;await lock(s,'2026-12-03','ada',wrong.id,'');expect((await state(s,'2026-12-03','ada')).streak).toBe(0);expect(previousDay(tomorrow)).toBe(d)});
+});

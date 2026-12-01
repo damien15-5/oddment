@@ -1,0 +1,13 @@
+import { Hono } from 'hono';
+import { serve } from '@hono/node-server';
+import { createServer } from 'vite';
+import { lock, state } from './shared/game';
+import { utcToday, validDay } from './shared/catalog';
+const values=new Map<string,string>();
+const store={async get(k:string){return values.get(k)??null},async set(k:string,v:string){values.set(k,v)},async incrBy(k:string,v:number){const n=Number(values.get(k)||0)+v;values.set(k,String(n));return n}};
+const app=new Hono();
+const identity=(url:string)=>{const u=new URL(url);const day=u.searchParams.get('day')||utcToday();const user=(u.searchParams.get('user')||'ada').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,40)||'ada';return {day,user}};
+app.get('/api/state',async c=>{const {day,user}=identity(c.req.url);if(!validDay(day))return c.json({error:'Invalid date'},400);return c.json(await state(store,day,user))});
+app.post('/api/lock',async c=>{const {day,user}=identity(c.req.url);try {const b=await c.req.json();return c.json(await lock(store,day,user,b.objectId,b.reason||''))}catch{return c.json({error:'Invalid selection'},400)}});
+serve({fetch:app.fetch,port:3001});
+const vite=await createServer({configFile:'vite.local.config.ts'});await vite.listen();vite.printUrls();

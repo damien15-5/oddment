@@ -1,6 +1,6 @@
 {
   "private": true,
-  "name": "<% name %>",
+  "name": "oddment",
   "version": "0.0.0",
   "license": "BSD-3-Clause",
   "type": "module",
@@ -13,7 +13,9 @@
     "login": "devvit login",
     "prettier": "prettier --write .",
     "test:types": "tsc --build",
-    "test:unit": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test \"src/**/*.test.ts\""
+    "test:unit": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test \"src/**/*.test.ts\"",
+    "dev:local": "tsx src/local.ts",
+    "test": "vitest run"
   },
   "engines": {
     "node": ">=24.0.0"
@@ -42,6 +44,9 @@
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.2",
-    "vite": "8.3.7"
+    "vite": "8.3.7",
+    "tsx": "^4.20.0",
+    "vitest": "^3.2.4",
+    "playwright": "^1.55.0"
   }
 }
