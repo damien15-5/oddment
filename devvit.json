@@ -1,1 +1,42 @@
-{"$schema":"https://developers.reddit.com/schema/config-file.v1.json","name":"oddment","post":{"dir":"dist/client","height":"tall","entrypoints":{"default":{"inline":true,"entry":"splash.html"},"game":{"entry":"game.html"}}},"server":{"dir":"dist/server","entry":"index.cjs"},"menu":{"items":[{"label":"Create an Oddment post","description":"Open today's drawer","location":"subreddit","forUserType":"moderator","endpoint":"/internal/menu/post-create"}]},"triggers":{"onAppInstall":"/internal/triggers/on-app-install"},"scripts":{"dev":"vite build --watch","build":"vite build"}}
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "oddment-game",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "inline": true,
+        "entry": "splash.html",
+        "height": "tall"
+      },
+      "game": {
+        "entry": "game.html"
+      }
+    }
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Create an Oddment post",
+        "description": "Open today's drawer",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/post-create"
+      }
+    ]
+  },
+  "triggers": {
+    "onAppInstall": "/internal/triggers/on-app-install"
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "dev": {
+    "subreddit": "oddment_game_dev"
+  }
+}

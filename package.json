@@ -1,8 +1,8 @@
 {
   "private": true,
-  "name": "oddment",
+  "name": "oddment-game",
   "version": "0.0.0",
-  "license": "MIT",
+  "license": "BSD-3-Clause",
   "type": "module",
   "scripts": {
     "build": "vite build",
