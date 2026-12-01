@@ -2,3 +2,7 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 .archive{margin-top:18px;border-top:1px solid #c6bea9;padding:15px 0;color:#625e50;font:14px/1.5 Georgia,serif}.archive summary{cursor:pointer;color:#a35d45;font:700 9px 'Trebuchet MS',sans-serif;letter-spacing:.12em}.archive p{margin-top:9px}
+
+/* A shallow timber lip and felt-lined compartments give the plates a place to sit. */
+.drawer{border:7px solid #80664d;border-top-color:#a78a69;border-bottom-color:#584638;box-shadow:0 6px 0 #493b30,0 12px 18px #28291e30;background:#40564b}
+.bar{height:5px;background:#c3b9a3;border-radius:3px;overflow:hidden}.bar i{border-radius:3px}

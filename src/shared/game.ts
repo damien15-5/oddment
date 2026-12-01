@@ -1,5 +1,6 @@
 import { drawerForDay, previousDay, validDay } from './catalog';
-export type Store = { get(key:string):Promise<string|null|undefined>; set(key:string,value:string):Promise<unknown>; incrBy(key:string,value:number):Promise<number> };
+export type Transaction = { multi():Promise<void>; set(key:string,value:string):Promise<unknown>; incrBy(key:string,value:number):Promise<unknown>; exec():Promise<unknown[]>; unwatch():Promise<unknown> };
+export type Store = { get(key:string):Promise<string|null|undefined>; watch(...keys:string[]):Promise<Transaction> };
 export type Guess = { objectId:string; correct:boolean; reason:string };
 const guessKey = (day:string,user:string) => `oddment:v1:${day}:user:${user}:guess`;
 export async function state(store:Store, day:string, user:string) {
@@ -19,14 +20,18 @@ export async function lock(store:Store, day:string, user:string, objectId:string
  const drawer=drawerForDay(day);
  if (!drawer.objects.some(o=>o.id===objectId)) throw new Error('Invalid object');
  if (reason && !drawer.reasonChips.includes(reason)) throw new Error('Invalid reason');
- const claim=await store.incrBy(`oddment:v1:${day}:user:${user}:claim`,1);
- if (claim===1) {
-  const guess:Guess={objectId,correct:objectId===drawer.oddmentId,reason};
-  await store.set(guessKey(day,user),JSON.stringify(guess));
-  await store.incrBy(`oddment:v1:${day}:tally:${objectId}`,1);
- } else {
-  // A concurrent request may arrive between claim and persistence.
-  for (let i=0;i<30 && !await store.get(guessKey(day,user));i++) await new Promise(r=>setTimeout(r,10));
+ const key=guessKey(day,user);
+ const tx=await store.watch(key);
+ if (await store.get(key)) {
+  await tx.unwatch();
+  return { accepted:false, ...(await state(store,day,user)) };
  }
- return { accepted:claim===1, ...(await state(store,day,user)) };
+ const guess:Guess={objectId,correct:objectId===drawer.oddmentId,reason};
+ await tx.multi();
+ await tx.set(key,JSON.stringify(guess));
+ await tx.incrBy(`oddment:v1:${day}:tally:${objectId}`,1);
+ const result=await tx.exec();
+ const accepted=result.length===2;
+
+ return { accepted, ...(await state(store,day,user)) };
 }
