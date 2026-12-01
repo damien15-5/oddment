@@ -2,3 +2,5 @@ node_modules
 .DS_Store
 dist
 .env
+# GitHub Actions require a workflow-scope token; keep CI local until then
+.github/workflows/
