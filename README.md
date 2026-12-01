@@ -1,6 +1,6 @@
 # Oddment
 
-A small daily museum game by Damien (XAVORIAN). Every UTC day, a drawer opens with six illustrated objects. Five share a curator's rule; pick the one that doesn't belong, optionally choose a theory, and lock your one guess. The result reveals the rule, the community split and yesterday's archive. Bring a dissenting theory to the post comments.
+A small daily museum game by Damien (XAVORIAN). Source: https://github.com/damien15-5/oddment. Every UTC day, a drawer opens with six illustrated objects. Five share a curator's rule; pick the one that doesn't belong, optionally choose a theory, and lock your one guess. The result reveals the rule, the community split and yesterday's archive. Bring a dissenting theory to the post comments.
 
 ## Play locally
 
