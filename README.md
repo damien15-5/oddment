@@ -20,7 +20,7 @@ On a machine with a Reddit account and the Devvit CLI, log in with `devvit login
 
 The official React template supplies the Devvit Web entrypoints and Hono server. `src/client` contains the inline preview, expanded React interface and original code-drawn SVGs. `src/shared/catalog.ts` defines the deterministic catalogue; `src/shared/game.ts` scores on the server and reads Redis-style state. `src/server` uses `@devvit/web/server` context and Redis; `src/local.ts` provides an isolated mock API with the same logic. The production API ignores local date/user parameters. A watched Redis transaction writes the guess and its tally together; competing requests for the same player and day cannot both commit. The local in-memory store implements the same optimistic transaction contract. Streaks are calculated from daily guess records.
 
-The catalogue still contains 60 date slots assembled from ten visual-rule families, rather than 60 independently authored drawers. The opening drawer has more varied silhouettes and play captions no longer directly state its rule, but the rest of the catalogue needs original puzzles, artwork and a full no-leak and fairness review before submission. Production Redis behavior also needs verification inside Reddit.
+The catalogue contains 60 authored drawers, each with its own visual rule and original SVG illustrations. The cycle starts with drawer 01 on 2026-12-01 and repeats every 60 days. Production Redis behavior still needs verification inside Reddit.
 
 ## Credits and license
 

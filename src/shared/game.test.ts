@@ -32,3 +32,26 @@ describe('transaction and public plates',()=>{
   await expect(lock(s,'2026-12-01','ada','missing','')).rejects.toThrow('Invalid object');
  });
 });
+
+describe('catalogue editorial integrity', () => {
+ it('anchors the cycle on 1 December and wraps in both directions', () => {
+  expect(drawerForDay('2026-12-01').id).toBe('drawer-01');
+  expect(drawerForDay('2026-12-02').id).toBe('drawer-02');
+  expect(drawerForDay('2026-11-30').id).toBe('drawer-60');
+  expect(drawerForDay('2027-01-30').id).toBe('drawer-01');
+ });
+ it('has unique ids, titles, and object-name sets', () => {
+  expect(new Set(drawers.map(d => d.id)).size).toBe(60);
+  expect(new Set(drawers.map(d => d.title.toLocaleLowerCase())).size).toBe(60);
+  expect(new Set(drawers.map(d => d.objects.map(o => o.name.toLocaleLowerCase()).sort().join('|'))).size).toBe(60);
+ });
+ it('keeps distinctive rule language out of play-facing copy', () => {
+  const generic = new Set('a an and are at be by can each five for from has have in is it its no of on one or that the them their there these they through to visible with without'.split(' '));
+  const words = (s: string) => (s.toLocaleLowerCase().match(/[a-z]+/g) ?? []).filter(w => w.length > 2 && !generic.has(w));
+  for (const drawer of drawers) {
+   const play = new Set(words([drawer.title, ...drawer.reasonChips, ...drawer.objects.flatMap(o => [o.name, o.caption])].join(' ')));
+   const leaked = words(drawer.rule).filter(word => play.has(word));
+   expect(leaked, `${drawer.id} leaks ${leaked.join(', ')}`).toEqual([]);
+  }
+ });
+});
